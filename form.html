@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Biocoll Neuro | Salary Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            padding: 16px;
+        }
+        .form-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px;
+        box-sizing: border-box;
+            background: rgba(45, 55, 72, 0.9);
+            padding: 16px;
+            border-radius: 12px;
+            max-width: 900px;
+            margin: auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+        label {
+            font-weight: 500;
+            color: #a0aec0;
+        }
+        input, select {
+            background-color: rgba(26, 32, 44, 0.8);
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            padding: 10px;
+            width: 100%;
+            color: #e2e8f0;
+        }
+        input[readonly] {
+            background-color: #4a5568;
+            cursor: not-allowed;
+        }
+        button {
+            background: #ff8c00;
+            padding: 14px;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1 class="text-3xl font-bold text-white text-center mb-6">Salary Form</h1>
+        <form id="form">
+            <div class="grid grid-cols-1 gap-3">
+                <div><label>Username</label><input type="text" id="userField" name="Username" readonly></div>
+                <div><label>Name</label><input type="text" id="Name" name="Name" readonly></div>
+                <div><label>Code</label><input type="text" id="Code" name="Code" readonly></div>
+                <div><label>Month</label><input type="text" id="Month" name="Month" readonly></div>
+                <div><label>Position</label><input type="text" id="Position" name="Position"></div>
+                <div><label>Area</label><input type="text" id="Area" name="Area"></div>
+                <div><label>Standard Working Days</label><input type="number" id="Standard_Working_Days" value="26"></div>
+                <div><label>Salary (MMK)</label><input type="number" id="Salary" name="Salary"></div>
+                <div><label>Phone Bill (MMK)</label><input type="number" id="Phone_Bill" name="Phone Bill"></div>
+                <div><label>DA (MMK)</label><input type="number" id="DA" name="DA"></div>
+                <div><label>DR for Return Trip (MMK)</label><input type="number" id="DR_Return_Rate" name="DR for Return Trip (MMK)"></div>
+                <div><label>EXTRA Exp (MMK)</label><input type="number" id="EXTRA_Exp" name="EXTRA Exp"></div>
+                <div><label>No Day Work in Town</label><input type="number" id="No_Day_Work_in_Town" name="No Day Work in Town"></div>
+                <div><label>No Of Day Return</label><input type="number" id="No_Of_Day_Return" name="No Of Day Return"></div>
+                <div><label>No Of Day Trip</label><input type="number" id="No_Of_Day_Trip" name="No Of Day Trip"></div>
+                <div><label>No of Leave Days</label><input type="number" id="Leave" name="No of Leave Days"></div>
+                <div><label>Leave Date</label><input type="date" id="Leave_Date" name="Leave Date"></div>
+                <div><label>Reason For Leave</label>
+                    <select name="Reason For Leave">
+                        <option value="">Select</option>
+                        <option value="Sick">Sick</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div><label>No of DAY worked in Month</label><input type="text" id="No_of_DAY_worked_in_Month" name="No of DAY worked in Month" readonly></div>
+                <div><label>Advance (MMK)</label><input type="number" id="Advance" name="Advance"></div>
+                <div><label>Receivable Amount (MMK)</label><input type="text" id="Receivable_Amount" name="Receivable Amount" readonly></div>
+                <div><label>Remark</label><input type="text" id="Remark" name="Remark"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <button type="submit">Submit to Admin</button>
+                <button type="button" onclick="window.print()">Print Receipt</button>
+            </div>
+        </form>
+    </div>
+
+    
+</html>
+
+
+<script>
+  const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+
+  window.onload = function () {
+    if (userData.Username) {
+      document.getElementById("userField").value = userData.Username;
+    }
+    if (userData.Name) {
+      document.getElementById("Name").value = userData.Name;
+    }
+    if (userData.Code) {
+      document.getElementById("Code").value = userData.Code;
+    }
+
+    const today = new Date();
+    const monthName = today.toLocaleString('default', { month: 'long' }) + ' ' + today.getFullYear();
+    document.getElementById("Month").value = monthName;
+  };
+</script>
+
+<script>
+  function updateTotals() {
+    const toInt = (id) => parseInt(document.getElementById(id)?.value) || 0;
+
+    const dayWork = toInt("No_Day_Work_in_Town");
+    const dayReturn = toInt("No_Of_Day_Return");
+    const dayTrip = toInt("No_Of_Day_Trip");
+    const totalDays = dayWork + dayReturn + dayTrip;
+    document.getElementById("No_of_DAY_worked_in_Month").value = totalDays;
+
+    const salary = toInt("Salary");
+    const stdDays = toInt("Standard_Working_Days");
+    const da = toInt("DA");
+    const dr = toInt("DR_Return_Rate");
+    const extra = toInt("EXTRA_Exp");
+    const phoneBill = toInt("Phone_Bill");
+    const advance = toInt("Advance");
+
+    const baseSalary = stdDays > 0 ? (salary / stdDays) * totalDays : 0;
+    const totalReceivable = baseSalary + (da * dayWork) + (dr * dayReturn) + extra + phoneBill - advance;
+
+    document.getElementById("Receivable_Amount").value = Math.round(totalReceivable);
+  }
+
+  ["No_Day_Work_in_Town", "No_Of_Day_Return", "No_Of_Day_Trip",
+   "Salary", "Standard_Working_Days", "DA", "DR_Return_Rate", 
+   "EXTRA_Exp", "Advance", "Phone_Bill"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", updateTotals);
+  });
+
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const payload = {};
+    formData.forEach((value, key) => {
+      payload[key] = value;
+    });
+
+    const masterRequest = fetch("https://sheetdb.io/api/v1/j8nayqz4ch1qu?sheet=Master", {
+      method: "POST",
+      body: JSON.stringify({ data: [payload] }),
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+
+    const nameSheetUrl = `https://sheetdb.io/api/v1/j8nayqz4ch1qu?sheet=${encodeURIComponent(payload.Name)}`;
+    const userRequest = fetch(nameSheetUrl, {
+      method: "POST",
+      body: JSON.stringify({ data: [payload] }),
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+
+    Promise.all([masterRequest, userRequest])
+      .then(([res1, res2]) => {
+        if (res1.ok && res2.ok) {
+          alert("✅ Submitted successfully!");
+          window.print();
+          document.getElementById("form").reset();
+          localStorage.clear();
+          window.location.href = "index.html";
+        } else {
+          alert("❌ Submission failed.");
+        }
+      })
+      .catch(() => {
+        alert("❌ Network error.");
+      });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="/Salary-Cal-form2/">
+  <meta charset="UTF-8">
+  <title>Login - Biocoll Neuro</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://images.unsplash.com/photo-1581093588401-1753c3b54c27') center/cover no-repeat;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+    .login-container {
+      background: rgba(0,0,0,0.75);
+      padding: 40px;
+      border-radius: 15px;
+      color: white;
+      width: 350px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background-color: orange;
+      color: white;
+      border: none;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+    footer {
+      text-align: right;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Welcome to Biocoll Neuro</h2>
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username" />
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password" />
+    <button onclick="login()">Login</button>
+    <p id="error" style="color: red; display: none;"></p>
+    <footer>Developed by Han Win Aung</footer>
+  </div>
+
+  <script>
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      fetch(`https://sheetdb.io/api/v1/j8nayqz4ch1qu/search?Username=${username}&Password=${password}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.length > 0 && data[0].STAUS === "ON") {
+            localStorage.setItem("userData", JSON.stringify(data[0]));
+            window.location.href = "form.html";
+          } else {
+            document.getElementById('error').innerText = "Invalid credentials or unauthorized access.";
+            document.getElementById('error').style.display = "block";
+          }
+        })
+        .catch(() => {
+          document.getElementById('error').innerText = "Connection error.";
+          document.getElementById('error').style.display = "block";
+        });
+    }
+  </script>
+</body>
+</html>

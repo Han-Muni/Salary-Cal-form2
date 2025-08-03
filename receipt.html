@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Salary Receipt</title>
+  <style>
+    @media print {
+      @page {
+        size: 4in 6in;
+        margin: 10mm;
+      }
+    }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 4in;
+      margin: 0 auto;
+      padding: 0.5in 0.4in;
+      color: #000;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    .logo img {
+      height: 40px;
+    }
+    h2 {
+      margin: 5px 0 10px 0;
+    }
+    .field {
+      margin: 3px 0;
+      font-size: 13px;
+    }
+    .label {
+      font-weight: bold;
+      display: inline-block;
+      width: 130px;
+    }
+    .footer {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body onload="populate(); window.print();">
+  <div class="header">
+    <div class="logo">
+      <img src="https://via.placeholder.com/100x40?text=Biocoll+Logo" alt="Logo">
+    </div>
+    <h2>Salary Receipt</h2>
+    <div id="timestamp" style="font-size:12px;"></div>
+  </div>
+
+  <div class="field"><span class="label">Name:</span> <span id="f_Name"></span></div>
+  <div class="field"><span class="label">Month:</span> <span id="f_Month"></span></div>
+  <div class="field"><span class="label">Position:</span> <span id="f_Position"></span></div>
+  <div class="field"><span class="label">Area:</span> <span id="f_Area"></span></div>
+  <br>
+  <div class="field"><span class="label">Salary:</span> <span id="f_Salary"></span></div>
+  <div class="field"><span class="label">Phone Bill:</span> <span id="f_Phone_Bill"></span></div>
+  <div class="field"><span class="label">DA:</span> <span id="f_DA"></span></div>
+  <div class="field"><span class="label">DR for Return Trip:</span> <span id="f_DR"></span></div>
+  <div class="field"><span class="label">EXTRA Exp:</span> <span id="f_EXTRA"></span></div>
+  <br>
+  <div class="field"><span class="label">Days Worked:</span> <span id="f_Days_Worked"></span></div>
+  <div class="field"><span class="label">Advance:</span> - <span id="f_Advance"></span></div>
+  <br>
+  <div class="footer" id="receivable">Receivable Amount: MMK 0</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    function populate() {
+      const data = JSON.parse(localStorage.getItem("receiptData") || "{}");
+      const $ = id => document.getElementById(id);
+
+      $("timestamp").textContent = new Date().toLocaleString();
+      $("f_Name").textContent = data.Name || "";
+      $("f_Month").textContent = data.Month || "";
+      $("f_Position").textContent = data.Position || "";
+      $("f_Area").textContent = data.Area || "";
+      $("f_Salary").textContent = (data.Salary || 0) + " MMK";
+      $("f_Phone_Bill").textContent = (data.Phone_Bill || 0) + " MMK";
+      $("f_DA").textContent = (data.DA || 0) + " MMK";
+      $("f_DR").textContent = (data.DR || 0) + " MMK";
+      $("f_EXTRA").textContent = (data.EXTRA || 0) + " MMK";
+      $("f_Days_Worked").textContent = data.Days_Worked || 0;
+      $("f_Advance").textContent = (data.Advance || 0) + " MMK";
+
+      const total =
+        (parseFloat(data.Salary) || 0) +
+        (parseFloat(data.Phone_Bill) || 0) +
+        (parseFloat(data.DA) || 0) +
+        (parseFloat(data.DR) || 0) +
+        (parseFloat(data.EXTRA) || 0) -
+        (parseFloat(data.Advance) || 0);
+
+      $("receivable").textContent = "Receivable Amount: MMK " + total.toLocaleString();
+      setTimeout(() => saveAsImage(), 1000);
+    }
+
+    function saveAsImage() {
+      html2canvas(document.body).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'salary_receipt.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
